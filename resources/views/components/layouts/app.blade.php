@@ -15,5 +15,14 @@
         {{ $slot }}
     </main>
     <x-footer />
+    @auth
+        <script>
+            window.addEventListener('pageshow', function (event) {
+                if (event.persisted) {
+                    window.location.reload();
+                }
+            });
+        </script>
+    @endauth
 </body>
 </html>
