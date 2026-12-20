@@ -1,31 +1,41 @@
 <x-layouts.app title="Students">
-    <h1>Students</h1>
-    <a href="{{ route('students.create') }}" class="btn">Create Student</a>
-
-    <div class="form-group" style="margin-top: 16px">
-        <label for="student-search">Search Students</label>
-        <input type="search" id="student-search" placeholder="Search students..." maxlength="255">
+    <div class="mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Students</h1>
+            <p class="mt-1 text-sm text-gray-500">View, search and manage enrolled students.</p>
+        </div>
+        <x-button :href="route('students.create')">Create Student</x-button>
     </div>
 
-    <table>
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Phone</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody id="student-table-body">
-            {{-- Students will be loaded using Fetch API --}}
-        </tbody>
-    </table>
+    <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
+        <div class="border-b border-gray-200 p-4">
+            <label for="student-search" class="mb-1 block text-sm font-medium text-gray-700">Search Students</label>
+            <input type="search" id="student-search" placeholder="Search students..." maxlength="255"
+                   class="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-base text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none sm:text-sm md:max-w-sm">
+        </div>
 
-    <div id="student-pagination" class="pagination">
-        <button type="button" id="student-previous" class="btn" disabled>Previous</button>
-        <span id="student-page">Page 1</span>
-        <button type="button" id="student-next" class="btn" disabled>Next</button>
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[700px] text-left text-sm whitespace-nowrap [&_td]:px-4 [&_td]:py-3 [&_th]:px-4 [&_th]:py-3">
+                <thead class="border-b border-gray-200 bg-gray-100 font-semibold text-gray-600">
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="student-table-body">
+                    {{-- Students will be loaded using Fetch API --}}
+                </tbody>
+            </table>
+        </div>
+
+        <div id="student-pagination" class="flex items-center justify-between gap-3 border-t border-gray-200 p-4">
+            <x-button type="button" id="student-previous" variant="secondary" disabled>Previous</x-button>
+            <span id="student-page" class="text-sm text-gray-600">Page 1</span>
+            <x-button type="button" id="student-next" variant="secondary" disabled>Next</x-button>
+        </div>
     </div>
 
     <script>
@@ -74,7 +84,7 @@
                 console.error('Loading students failed:', error);
                 studentTableBody.innerHTML = `
                     <tr>
-                        <td colspan="5" class="error">Unable to load students. Please try again.</td>
+                        <td colspan="5" class="text-red-600">Unable to load students. Please try again.</td>
                     </tr>
                 `;
             }
@@ -92,7 +102,7 @@
             if (data.students.length === 0) {
                 return `
                     <tr>
-                        <td colspan="5">No students found.</td>
+                        <td colspan="5" class="text-gray-500">No students found.</td>
                     </tr>
                 `;
             }
@@ -102,20 +112,22 @@
 
             data.students.forEach(student => {
                 studentTableRows += `
-                    <tr>
+                    <tr class="border-b border-gray-200 last:border-b-0 hover:bg-gray-50">
                         <td>${student.id}</td>
-                        <td>${escapeHtml(student.name)}</td>
+                        <td class="min-w-48 font-medium whitespace-normal">${escapeHtml(student.name)}</td>
                         <td>${escapeHtml(student.email)}</td>
                         <td>${escapeHtml(student.phone)}</td>
                         <td>
-                            <a href="/students/${student.id}">View</a>
-                            <a href="/students/${student.id}/edit">Edit</a>
-                            <form action="/students/${student.id}" method="POST" class="inline-form"
-                                  onsubmit="return confirm('Are you sure you want to delete this record?')">
-                                <input type="hidden" name="_token" value="${csrfToken}" autocomplete="off">
-                                <input type="hidden" name="_method" value="DELETE">
-                                <button type="submit" class="btn">Delete</button>
-                            </form>
+                            <div class="flex items-center gap-2">
+                                <x-button size="sm" variant="secondary" href="/students/${student.id}">View</x-button>
+                                <x-button size="sm" variant="secondary" href="/students/${student.id}/edit">Edit</x-button>
+                                <form action="/students/${student.id}" method="POST" class="flex flex-col"
+                                      onsubmit="return confirm('Are you sure you want to delete this record?')">
+                                    <input type="hidden" name="_token" value="${csrfToken}" autocomplete="off">
+                                    <input type="hidden" name="_method" value="DELETE">
+                                    <x-button type="submit" size="sm" variant="danger">Delete</x-button>
+                                </form>
+                            </div>
                         </td>
                     </tr>
                 `;
