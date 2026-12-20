@@ -284,7 +284,8 @@ test('11. admin can manage courses across all users and access students', functi
     $this->delete("/courses/{$courseB->id}")->assertRedirect('/courses');
     expect(Course::find($courseB->id))->toBeNull();
 
-    $this->get('/students')->assertOk()->assertSee('Jane Doe');
+    $this->get('/students')->assertOk();
+    $this->getJson('/students/data')->assertOk()->assertJsonPath('students.0.name', 'Jane Doe');
 });
 
 test('12. course user_id is set from authenticated user and ignores client-supplied user_id', function () {

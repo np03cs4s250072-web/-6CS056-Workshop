@@ -22,6 +22,10 @@ Route::middleware('guest')->group(function () {
 Route::middleware(['auth', 'prevent-back-history'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+    // Must come before the resource routes, otherwise "search" and "data" are treated as ids.
+    Route::get('courses/search', [CourseController::class, 'search'])->name('courses.search');
     Route::resource('courses', CourseController::class);
+
+    Route::get('students/data', [StudentController::class, 'data'])->name('students.data');
     Route::resource('students', StudentController::class);
 });
